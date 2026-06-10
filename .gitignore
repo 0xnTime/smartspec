@@ -12,6 +12,3 @@ frontend/.env.local
 
 /backups/*
 !/backups/.gitkeep
-
-# alembic migrations 
-backend/alembic/versions/*.py
