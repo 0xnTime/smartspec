@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smartspec · Painel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app">
+  <!-- Top bar -->
+  <header class="topbar">
+    <a class="logo logo--compact" href="dashboard.html">
+      <span class="logo__word">Smart<span class="logo__accent">spec</span></span>
+    </a>
+
+    <div class="topbar__right">
+      <span id="greeting" class="topbar__greeting">Carregando…</span>
+      <button id="logout" type="button" class="btn btn--ghost">Sair</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Project list view -->
+    <section id="list-view">
+      <div class="page-head">
+        <h1 class="page-head__title">Projetos</h1>
+        <button id="new-project" type="button" class="btn btn--primary btn--auto">Cadastrar projeto</button>
+      </div>
+      <div id="project-list" class="project-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Project detail view -->
+    <section id="project-detail" class="detail" hidden></section>
+  </main>
+
+  <!-- Project form modal -->
+  <div id="project-modal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <div class="modal__head">
+        <div class="modal__heading">
+          <h2 id="project-modal-title" class="modal__title">Cadastrar projeto</h2>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p id="project-error" class="error" role="alert" hidden></p>
+        <form id="project-form" novalidate>
+          <fieldset class="form-section">
+            <legend class="form-section__title">Identificação</legend>
+            <div class="field">
+              <label for="p-name">Nome do projeto <span class="req">*</span></label>
+              <input id="p-name" name="name" type="text" required />
+            </div>
+            <div class="field">
+              <label for="p-description">Descrição</label>
+              <textarea id="p-description" name="description" rows="3"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="form-section__title">Responsáveis e contato</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="p-manager">Gerente do Projeto <span class="req">*</span></label>
+                <input id="p-manager" name="manager" type="text" required />
+              </div>
+              <div class="field">
+                <label for="p-sponsor">Patrocinador do Projeto <span class="req">*</span></label>
+                <input id="p-sponsor" name="sponsor" type="text" required />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="p-contact_email">E-mail <span class="req">*</span></label>
+                <input id="p-contact_email" name="contact_email" type="email" required />
+              </div>
+              <div class="field">
+                <label for="p-contact_phone">Telefone</label>
+                <input id="p-contact_phone" name="contact_phone" type="tel" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="form-section__title">Cronograma e orçamento</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="p-expected_start_date">Data de início esperada</label>
+                <input id="p-expected_start_date" name="expected_start_date" type="date" />
+              </div>
+              <div class="field">
+                <label for="p-expected_end_date">Data de término esperada</label>
+                <input id="p-expected_end_date" name="expected_end_date" type="date" />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="p-expected_savings">Economia esperada (R$)</label>
+                <input id="p-expected_savings" name="expected_savings" type="number" min="0" step="0.01" />
+              </div>
+              <div class="field">
+                <label for="p-estimated_costs">Custos estimados (R$)</label>
+                <input id="p-estimated_costs" name="estimated_costs" type="number" min="0" step="0.01" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="form-section__title">Escopo e objetivos</legend>
+            <div class="field">
+              <label for="p-problem">Problema ou questão <span class="req">*</span></label>
+              <textarea id="p-problem" name="problem" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="p-objective">Objetivo do projeto <span class="req">*</span></label>
+              <textarea id="p-objective" name="objective" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="p-goals_metrics">Metas/métricas</label>
+              <textarea id="p-goals_metrics" name="goals_metrics" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="p-expected_deliverables">Produtos esperados</label>
+              <textarea id="p-expected_deliverables" name="expected_deliverables" rows="3"></textarea>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" form="project-form" class="btn btn--primary btn--auto">Salvar projeto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requirement form modal -->
+  <div id="requirement-modal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="requirement-modal-title">
+      <div class="modal__head">
+        <div class="modal__heading">
+          <h2 id="requirement-modal-title" class="modal__title">Adicionar requisito</h2>
+          <p class="modal__subtitle">Registre o requisito no padrão da equipe.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p id="requirement-error" class="error" role="alert" hidden></p>
+        <form id="requirement-form" novalidate>
+          <fieldset class="form-section">
+            <legend class="form-section__title">Definição</legend>
+            <div class="field">
+              <label for="r-title">Nome/título <span class="req">*</span></label>
+              <input id="r-title" name="title" type="text" required />
+            </div>
+            <div class="field">
+              <label for="r-description">Descrição/objetivo <span class="req">*</span></label>
+              <textarea id="r-description" name="description" rows="3" required></textarea>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="r-type">Tipo <span class="req">*</span></label>
+                <select id="r-type" name="type" required>
+                  <option value="functional">Funcional</option>
+                  <option value="non_functional">Não funcional</option>
+                  <option value="business_rule">Regra de negócio</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="r-priority">Prioridade <span class="req">*</span></label>
+                <select id="r-priority" name="priority" required>
+                  <option value="low">Baixa</option>
+                  <option value="medium" selected>Média</option>
+                  <option value="high">Alta</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-actor">Ator/perfil <span class="req">*</span></label>
+              <input id="r-actor" name="actor" type="text" required />
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="form-section__title">Critérios e regras</legend>
+            <div class="field">
+              <label for="r-acceptance_criteria">Critérios de aceite <span class="req">*</span></label>
+              <textarea id="r-acceptance_criteria" name="acceptance_criteria" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="r-business_rules">Regras de negócios</label>
+              <textarea id="r-business_rules" name="business_rules" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="r-dependencies">Dependências</label>
+              <textarea id="r-dependencies" name="dependencies" rows="3"></textarea>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" form="requirement-form" class="btn btn--primary btn--auto">Salvar requisito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requirement edit modal -->
+  <div id="requirement-edit-modal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="requirement-edit-modal-title">
+      <div class="modal__head">
+        <div class="modal__heading">
+          <h2 id="requirement-edit-modal-title" class="modal__title">Editar requisito</h2>
+          <p class="modal__subtitle">Atualize os dados deste requisito.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p id="requirement-edit-error" class="error" role="alert" hidden></p>
+        <form id="requirement-edit-form" novalidate>
+          <fieldset class="form-section">
+            <legend class="form-section__title">Definição</legend>
+            <div class="field">
+              <label for="re-title">Nome/título <span class="req">*</span></label>
+              <input id="re-title" name="title" type="text" required />
+            </div>
+            <div class="field">
+              <label for="re-description">Descrição/objetivo <span class="req">*</span></label>
+              <textarea id="re-description" name="description" rows="3" required></textarea>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="re-priority">Prioridade <span class="req">*</span></label>
+                <select id="re-priority" name="priority" required>
+                  <option value="low">Baixa</option>
+                  <option value="medium" selected>Média</option>
+                  <option value="high">Alta</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="re-actor">Ator/perfil <span class="req">*</span></label>
+                <input id="re-actor" name="actor" type="text" required />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend class="form-section__title">Critérios e regras</legend>
+            <div class="field">
+              <label for="re-acceptance_criteria">Critérios de aceite <span class="req">*</span></label>
+              <textarea id="re-acceptance_criteria" name="acceptance_criteria" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="re-business_rules">Regras de negócios</label>
+              <textarea id="re-business_rules" name="business_rules" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="re-dependencies">Dependências</label>
+              <textarea id="re-dependencies" name="dependencies" rows="3"></textarea>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" form="requirement-edit-form" class="btn btn--primary btn--auto">Salvar alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member form modal -->
+  <div id="member-modal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="member-modal-title">
+      <div class="modal__head">
+        <div class="modal__heading">
+          <h2 id="member-modal-title" class="modal__title">Adicionar membro</h2>
+          <p class="modal__subtitle">Inclua um colega da empresa neste projeto.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p id="member-error" class="error" role="alert" hidden></p>
+        <form id="member-form" novalidate>
+          <fieldset class="form-section">
+            <legend class="form-section__title">Membro</legend>
+            <div class="field">
+              <label for="m-user_id">Usuário <span class="req">*</span></label>
+              <select id="m-user_id" name="user_id" required></select>
+            </div>
+            <div class="field">
+              <label for="m-role">Papel <span class="req">*</span></label>
+              <select id="m-role" name="role" required>
+                <option value="admin">Administrador</option>
+                <option value="analyst" selected>Analista</option>
+                <option value="developer">Desenvolvedor</option>
+                <option value="client">Cliente</option>
+              </select>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+        <button type="submit" form="member-form" class="btn btn--primary btn--auto">Adicionar membro</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
