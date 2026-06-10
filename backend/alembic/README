@@ -1,0 +1,8 @@
+Alembic migrations for the requirements platform.
+
+The database URL is read from the DATABASE_URL env var via app/config.py (see env.py),
+not from alembic.ini. Target metadata is app.models.Base.metadata.
+
+alembic upgrade head                          # apply all migrations
+alembic downgrade -1                          # roll back one
+alembic revision --autogenerate -m "message"  # generate a new migration from model changes

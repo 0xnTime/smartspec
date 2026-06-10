@@ -1,0 +1,12 @@
+# this file is for making a compatibility layer with windows
+# since this was made on linux
+
+* text=auto eol=lf
+
+*.sh        text eol=lf
+*.conf      text eol=lf
+Dockerfile  text eol=lf
+*.ini       text eol=lf
+*.mako      text eol=lf
+
+*.docx binary
